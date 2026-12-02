@@ -1,0 +1,13 @@
+# Ambiente Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Banco local e arquivos sensíveis
+*.db
+*.sqlite
+*.sqlite3
+*.xlsx
+*.csv
+.env
