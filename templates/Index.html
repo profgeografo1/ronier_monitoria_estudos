@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitoria de Estudos — Registro & Controle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 50%, #e0f2fe 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-shell { width: 100%; max-width: 820px; }
+
+    .header {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-icon {
+      width: 50px; height: 50px; border-radius: 15px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand h1 { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+    .brand p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    .nav-tabs {
+      display: flex; background: #e2e8f0; padding: 5px; border-radius: 14px; gap: 6px;
+    }
+
+    .tab-btn {
+      border: none; background: transparent; padding: 10px 15px; border-radius: 10px;
+      font-family: inherit; font-size: 0.88rem; font-weight: 700; color: var(--muted);
+      cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--card); color: var(--primary); box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .card {
+      background: var(--card); border-radius: 24px; padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--primary); font-weight: 800; margin-bottom: 12px;
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .full { grid-column: span 2; }
+
+    .field label {
+      display: block; font-weight: 700; font-size: 0.95rem; margin-bottom: 7px; color: #1e293b;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 14px 16px; border: 2px solid var(--border);
+      border-radius: var(--radius); font-family: inherit; font-size: 1.02rem;
+      color: var(--text); background: #f8fafc; transition: all 0.2s;
+    }
+
+    .field select:disabled {
+      background: #e2e8f0; color: #64748b; cursor: not-allowed;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--primary); background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .trigger-status {
+      display: none; font-size: 0.85rem; font-weight: 700; color: #15803d;
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px;
+      padding: 10px 14px; align-items: center; gap: 8px;
+    }
+    .trigger-status.visible { display: flex; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px;
+      padding: 6px 12px; font-size: 0.8rem; font-weight: 600; color: #334155; cursor: pointer;
+    }
+    .chip:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    .student-adder { display: flex; gap: 10px; }
+    .btn-add {
+      background: #0f172a; color: white; border: none; border-radius: var(--radius);
+      padding: 0 18px; font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .student-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .student-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f8fafc; border: 1.5px solid #e2e8f0; padding: 10px 14px; border-radius: 12px;
+    }
+    .student-item label { display: flex; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
+    .student-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--success); }
+    .btn-remove { background: none; border: none; color: var(--danger); font-weight: 800; cursor: pointer; }
+
+    .btn-submit {
+      width: 100%; padding: 18px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white; border: none; border-radius: 18px; font-family: inherit;
+      font-size: 1.12rem; font-weight: 800; cursor: pointer; margin-top: 8px;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.25);
+    }
+    .btn-submit:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+
+    .toast {
+      display: none; margin-top: 18px; padding: 16px; border-radius: 16px;
+      background: var(--success-bg); border: 2px solid #86efac;
+      color: #14532d; font-weight: 700; text-align: center;
+    }
+    .toast.show { display: block; }
+
+    /* Painel Admin */
+    .admin-login-box { max-width: 380px; margin: 20px auto; text-align: center; }
+    .admin-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1.5px solid #e2e8f0;
+    }
+    .btn-sheet {
+      background: #15803d; color: white; text-decoration: none; padding: 10px 16px;
+      border-radius: 12px; font-weight: 700; font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .sub-tab {
+      padding: 8px 14px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+    .sub-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat-box { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-box .num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; border-radius: 14px; border: 1.5px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.88rem; }
+    th { background: #f1f5f9; padding: 12px; font-weight: 800; color: #334155; }
+    td { padding: 10px 12px; border-top: 1px solid #f1f5f9; }
+    .pill-turma { background: #e0e7ff; color: #3730a3; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+    .pill-horas { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 8px; font-weight: 800; }
+    .btn-mini {
+      padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    .btn-mini.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+
+    /* Rodapé Protegido da Marca */
+    .brand-footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      user-select: none;
+    }
+    .brand-footer a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .brand-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      .full { grid-column: span 1; }
+      .stats-row { grid-template-columns: 1fr; }
+      .header { flex-direction: column; align-items: stretch; }
+      .nav-tabs { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <div>
+        <h1>Monitoria de Estudos</h1>
+        <p>Registro Digital & Controle de Sessões</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" onclick="switchView('aluno', this)">✍️ Visão do Aluno</button>
+      <button type="button" class="tab-btn" onclick="switchView('admin', this)">🔐 Área Admin</button>
+    </nav>
+  </header>
+
+  <main class="card">
+    <!-- VISÃO 1: ALUNO -->
+    <section id="view-aluno" class="view active">
+      <form id="formMonitoria" class="grid">
+        <div class="full section-title">1. Identificação da Turma e do Monitor(a)</div>
+
+        <div class="field full">
+          <label for="turma">🎓 Turma do Monitor</label>
+          <select id="turma" required>
+            <option value="">Carregando turmas do banco de dados...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="nome_monitor">👤 Nome do Monitor(a)</label>
+          <select id="nome_monitor" disabled required>
+            <option value="">Selecione primeiro a turma acima...</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="data">📅 Data da Monitoria</label>
+          <input type="date" id="data" required>
+        </div>
+
+        <div class="full section-title" style="margin-top: 6px;">2. Horário da Sessão</div>
+
+        <div class="field">
+          <label for="hora_entrada">⏰ Horário de Início</label>
+          <input type="time" id="hora_entrada" required>
+        </div>
+
+        <div class="field">
+          <label for="hora_saida">🏁 Horário de Término</label>
+          <input type="time" id="hora_saida" required>
+        </div>
+
+        <div class="full">
+          <div class="trigger-status" id="inicioNotificadoBox">
+            <span>🟢 Início de sessão sinalizado à coordenação.</span>
+          </div>
+        </div>
+
+        <div class="full section-title" style="margin-top: 6px;">3. Dados Pedagógicos</div>
+
+        <div class="field">
+          <label for="componente_curricular">📖 Componente Curricular</label>
+          <input type="text" id="componente_curricular" placeholder="Ex.: Matemática" required>
+          <div class="chips">
+            <span class="chip" onclick="setSubject('Matemática')">Matemática</span>
+            <span class="chip" onclick="setSubject('Física')">Física</span>
+            <span class="chip" onclick="setSubject('Química')">Química</span>
+            <span class="chip" onclick="setSubject('Biologia')">Biologia</span>
+            <span class="chip" onclick="setSubject('Português')">Português</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="professor">👩‍🏫 Professor(a) Responsável</label>
+          <input type="text" id="professor" placeholder="Nome do(a) professor(a)" required>
+        </div>
+
+        <div class="field full">
+          <label for="assuntos_ministrados">📝 Conteúdo / Atividades Realizadas</label>
+          <textarea id="assuntos_ministrados" rows="3" placeholder="Descreva o que foi trabalhado na monitoria..." required></textarea>
+        </div>
+
+        <div class="full section-title" style="margin-top: 6px;">4. Alunos Indicados / Atendidos (Ciência Digital)</div>
+
+        <div class="field full">
+          <label for="novo_aluno">👥 Adicionar Aluno Atendido (Opcional)</label>
+          <div class="student-adder">
+            <input type="text" id="novo_aluno" placeholder="Nome do aluno atendido">
+            <button type="button" class="btn-add" onclick="addStudent()">+ Adicionar</button>
+          </div>
+          <div class="student-list" id="studentList"></div>
+        </div>
+
+        <div class="full">
+          <button type="submit" class="btn-submit" id="btnEnviar">✅ Finalizar e Registrar Monitoria</button>
+        </div>
+      </form>
+
+      <div id="toast" class="toast"></div>
+    </section>
+
+    <!-- VISÃO 2: ADMINISTRAÇÃO -->
+    <section id="view-admin" class="view">
+      <div id="adminLoginBox" class="admin-login-box">
+        <h2 style="margin-bottom: 8px;">🔐 Acesso da Coordenação</h2>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
+          Digite o PIN para acessar o consolidado, auditoria e manutenção de monitores.
+        </p>
+        <div class="field" style="margin-bottom: 12px;">
+          <input type="password" id="adminPinInput" placeholder="Digite o PIN..." style="text-align: center; font-size: 1.2rem;">
+        </div>
+        <button type="button" class="btn-submit" onclick="autenticarAdmin()">Entrar no Painel</button>
+      </div>
+
+      <div id="adminContent" style="display: none;">
+        <div class="admin-toolbar">
+          <div>
+            <strong>Painel Administrativo</strong>
+            <span style="display:block; font-size:0.82rem; color:var(--muted);">Sincronizado com Banco SQLite</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a id="linkPlanilha" href="/api/admin/exportar-excel" class="btn-sheet">📊 Baixar Excel (.xlsx)</a>
+            <button type="button" class="btn-mini" onclick="sairAdmin()">Sair</button>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="num" id="admMonitores">0</div>
+            <div class="lbl">Monitores Atuantes / Ativos</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="admSessoes">0</div>
+            <div class="lbl">Sessões Totais</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="admHoras">0:00</div>
+            <div class="lbl">Horas Totais</div>
+          </div>
+        </div>
+
+        <div class="sub-tabs">
+          <button type="button" class="sub-tab active" onclick="switchAdminTab('resumo', this)">📈 Somatória por Monitor</button>
+          <button type="button" class="sub-tab" onclick="switchAdminTab('registros', this)">📋 Últimos Registros</button>
+          <button type="button" class="sub-tab" onclick="switchAdminTab('cadastro', this)">⚙️ Manutenção de Alunos</button>
+        </div>
+
+        <div id="adm-resumo">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <label style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.88rem; color:#1e293b; cursor:pointer;">
+              <input type="checkbox" id="chkApenasComMonitoria" checked onchange="renderPainelAdmin()" style="width:18px; height:18px; accent-color:#2563eb;">
+              Mostrar apenas alunos que já realizaram monitorias (ocultar zerados)
+            </label>
+            <span id="contadorFiltrado" style="font-size:0.82rem; font-weight:700; color:#64748b;"></span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Monitor(a)</th>
+                  <th>Turma</th>
+                  <th>Sessões</th>
+                  <th>Total Horas</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyResumo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adm-registros" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Monitor(a)</th>
+                  <th>Turma</th>
+                  <th>Horas</th>
+                  <th>Disciplina</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRegistros"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adm-cadastro" style="display:none;">
+          <div style="background:#f8fafc; padding:16px; border-radius:14px; border:1.5px solid #e2e8f0; margin-bottom:16px;">
+            <strong style="display:block; margin-bottom:10px;">➕ Cadastrar Novo Monitor(a)</strong>
+            <div class="grid">
+              <div class="field">
+                <input type="text" id="novoMonNome" placeholder="Nome completo do monitor">
+              </div>
+              <div class="field">
+                <input type="text" id="novoMonTurma" placeholder="Turma (Ex.: Turma A)">
+              </div>
+              <div class="full">
+                <button type="button" class="btn-submit" style="margin-top:0; padding:12px;" onclick="adicionarMonitor()">Salvar no Cadastro de Monitores</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome do Monitor</th>
+                  <th>Turma</th>
+                  <th>Status</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCadastro"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé imutável renderizado pelo backend -->
+  <footer id="brandFooter" class="brand-footer" aria-label="Créditos do desenvolvedor"></footer>
+</div>
+
+<script>
+  let appData = { monitores: [], registros: [], planilhaUrl: '/api/admin/exportar-excel', marca: null };
+  let adminPinAtual = '';
+  let alunosAtendidos = [];
+  let gatilhoInicioDisparadoPara = '';
+
+  const isAtivoFn = (m) => {
+    const st = String(m.ativo || 'Sim').toLowerCase();
+    return st !== 'não' && st !== 'nao';
+  };
+
+  async function apiRequest(url, method = 'GET', body = null, pin = null) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (pin) {
+      headers['X-Admin-Pin'] = pin;
+    }
+    const options = { method, headers };
+    if (body !== null) {
+      options.body = JSON.stringify(body);
+    }
+    const resp = await fetch(url, options);
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(data.detail || `Erro HTTP ${resp.status}`);
+    }
+    return data;
+  }
+
+  // Renderiza e protege o rodapé da marca contra remoção ou ocultação no DOM
+  function aplicarMarcaProtegida(marca) {
+    if (!marca || !marca.gitUrl || !marca.texto) return;
+
+    const renderizar = () => {
+      let footer = document.getElementById('brandFooter');
+      if (!footer) {
+        footer = document.createElement('footer');
+        footer.id = 'brandFooter';
+        footer.className = 'brand-footer';
+        document.querySelector('.app-shell').appendChild(footer);
+      }
+      footer.style.display = 'block';
+      footer.style.visibility = 'visible';
+      footer.style.opacity = '1';
+      footer.innerHTML = `${marca.texto} <a href="${marca.gitUrl}" target="_blank" rel="noopener noreferrer">${marca.gitUrl}</a>`;
+    };
+
+    renderizar();
+
+    const observer = new MutationObserver(() => {
+      const footer = document.getElementById('brandFooter');
+      if (!footer || footer.style.display === 'none' || footer.style.visibility === 'hidden' || !footer.innerHTML.includes(marca.gitUrl)) {
+        renderizar();
+      }
+    });
+
+    observer.observe(document.querySelector('.app-shell'), {
+      childList: true,
+      subtree: true,
+      attributes: true
+    });
+  }
+
+  function setDataHojeLocal() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoje.getDate()).padStart(2, '0');
+    document.getElementById('data').value = `${ano}-${mes}-${dia}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setDataHojeLocal();
+    carregarDadosServidor();
+  });
+
+  async function carregarDadosServidor() {
+    try {
+      const dados = await apiRequest('/api/dados-iniciais', 'GET');
+      appData = dados;
+      aplicarMarcaProtegida(dados.marca);
+      popularTurmas();
+      renderPainelAdmin();
+    } catch (err) {
+      alert('Erro ao carregar dados do servidor: ' + err.message);
+    }
+  }
+
+  function popularTurmas() {
+    const selectTurma = document.getElementById('turma');
+    const ativos = appData.monitores.filter(isAtivoFn);
+    const turmasUnicas = [...new Set(ativos.map(m => m.turma))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    selectTurma.innerHTML = '<option value="">Selecione sua turma...</option>' +
+      turmasUnicas.map(t => `<option value="${t}">${t}</option>`).join('');
+
+    const selectMonitor = document.getElementById('nome_monitor');
+    selectMonitor.disabled = true;
+    selectMonitor.innerHTML = '<option value="">Selecione primeiro a turma acima...</option>';
+  }
+
+  document.getElementById('turma').addEventListener('change', function () {
+    const turmaEscolhida = this.value;
+    const selectMonitor = document.getElementById('nome_monitor');
+    gatilhoInicioDisparadoPara = '';
+    document.getElementById('inicioNotificadoBox').classList.remove('visible');
+
+    if (!turmaEscolhida) {
+      selectMonitor.disabled = true;
+      selectMonitor.innerHTML = '<option value="">Selecione primeiro a turma acima...</option>';
+      return;
+    }
+
+    const filtrados = appData.monitores
+      .filter(m => m.turma === turmaEscolhida && isAtivoFn(m))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+    selectMonitor.disabled = false;
+    selectMonitor.innerHTML = '<option value="">Selecione seu nome...</option>' +
+      filtrados.map(m => `<option value="${m.nome}">${m.nome}</option>`).join('');
+
+    if (filtrados.length === 1) {
+      selectMonitor.value = filtrados[0].nome;
+      verificarDisparoInicio();
+    }
+  });
+
+  document.getElementById('nome_monitor').addEventListener('change', function () {
+    gatilhoInicioDisparadoPara = '';
+    document.getElementById('inicioNotificadoBox').classList.remove('visible');
+    verificarDisparoInicio();
+  });
+
+  document.getElementById('hora_entrada').addEventListener('change', verificarDisparoInicio);
+
+  async function verificarDisparoInicio() {
+    const turma = document.getElementById('turma').value;
+    const monitor = document.getElementById('nome_monitor').value;
+    const horaEntrada = document.getElementById('hora_entrada').value;
+    const rawDate = document.getElementById('data').value;
+
+    if (!turma || !monitor || !horaEntrada || !rawDate) return;
+
+    const chaveSessao = `${turma}|${monitor}|${rawDate}`;
+    if (gatilhoInicioDisparadoPara === chaveSessao) return;
+
+    gatilhoInicioDisparadoPara = chaveSessao;
+    const partesData = rawDate.split('-');
+    const dataFmt = `${partesData[2]}/${partesData[1]}/${partesData[0]}`;
+
+    try {
+      await apiRequest('/api/notificar-inicio', 'POST', {
+        turma: turma,
+        nome_monitor: monitor,
+        data: dataFmt,
+        hora_entrada: horaEntrada
+      });
+      document.getElementById('inicioNotificadoBox').classList.add('visible');
+    } catch (err) {
+      console.error('Falha ao sinalizar início:', err);
+    }
+  }
+
+  function formatMin(totalMin) {
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    return `${h}:${String(m).padStart(2, '0')}`;
+  }
+
+  function setSubject(materia) {
+    document.getElementById('componente_curricular').value = materia;
+  }
+
+  function addStudent() {
+    const inp = document.getElementById('novo_aluno');
+    const nome = inp.value.trim();
+    if (!nome) return;
+    alunosAtendidos.push({ nome, ciente: true });
+    inp.value = '';
+    renderStudents();
+  }
+  document.getElementById('novo_aluno').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); addStudent(); }
+  });
+  function toggleCiente(i) { alunosAtendidos[i].ciente = !alunosAtendidos[i].ciente; }
+  function removeStudent(i) { alunosAtendidos.splice(i, 1); renderStudents(); }
+  function renderStudents() {
+    document.getElementById('studentList').innerHTML = alunosAtendidos.map((a, i) => `
+      <div class="student-item">
+        <label><input type="checkbox" ${a.ciente ? 'checked' : ''} onchange="toggleCiente(${i})"> ${a.nome} (Ciente)</label>
+        <button type="button" class="btn-remove" onclick="removeStudent(${i})">✕</button>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('formMonitoria').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const horaIni = document.getElementById('hora_entrada').value;
+    const horaFim = document.getElementById('hora_saida').value;
+
+    if (horaIni === horaFim) {
+      alert('O horário de término não pode ser igual ao horário de início.');
+      return;
+    }
+
+    const btn = document.getElementById('btnEnviar');
+    btn.disabled = true;
+    btn.textContent = '⏳ Finalizando e salvando...';
+
+    const rawDate = document.getElementById('data').value.split('-');
+    const payload = {
+      turma: document.getElementById('turma').value,
+      nome_monitor: document.getElementById('nome_monitor').value,
+      data: `${rawDate[2]}/${rawDate[1]}/${rawDate[0]}`,
+      hora_entrada: horaIni,
+      hora_saida: horaFim,
+      componente_curricular: document.getElementById('componente_curricular').value,
+      professor: document.getElementById('professor').value,
+      assuntos_ministrados: document.getElementById('assuntos_ministrados').value,
+      alunos_atendidos: alunosAtendidos.map(a => `${a.nome} [${a.ciente ? 'Ciente' : 'Pendente'}]`).join('; ')
+    };
+
+    try {
+      const novosDados = await apiRequest('/api/salvar-monitoria', 'POST', payload);
+      appData = novosDados;
+      const toast = document.getElementById('toast');
+      toast.textContent = `🎉 Sessão finalizada e registrada com sucesso para ${payload.nome_monitor}!`;
+      toast.classList.add('show');
+
+      this.reset();
+      alunosAtendidos = [];
+      gatilhoInicioDisparadoPara = '';
+      document.getElementById('inicioNotificadoBox').classList.remove('visible');
+      renderStudents();
+      setDataHojeLocal();
+      popularTurmas();
+      renderPainelAdmin();
+
+      setTimeout(() => toast.classList.remove('show'), 5000);
+    } catch (err) {
+      alert('Erro ao salvar: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✅ Finalizar e Registrar Monitoria';
+    }
+  });
+
+  function switchView(view, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + view).classList.add('active');
+  }
+
+  async function autenticarAdmin() {
+    const pin = document.getElementById('adminPinInput').value;
+    try {
+      const res = await apiRequest('/api/admin/validar', 'POST', { pin });
+      if (res.valido) {
+        adminPinAtual = pin;
+        document.getElementById('adminLoginBox').style.display = 'none';
+        document.getElementById('adminContent').style.display = 'block';
+        renderPainelAdmin();
+      } else {
+        alert('PIN incorreto.');
+      }
+    } catch (err) {
+      alert('Erro ao validar PIN: ' + err.message);
+    }
+  }
+
+  document.getElementById('adminPinInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); autenticarAdmin(); }
+  });
+
+  function sairAdmin() {
+    adminPinAtual = '';
+    document.getElementById('adminPinInput').value = '';
+    document.getElementById('adminLoginBox').style.display = 'block';
+    document.getElementById('adminContent').style.display = 'none';
+  }
+
+  function switchAdminTab(sub, btn) {
+    document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['resumo', 'registros', 'cadastro'].forEach(id => {
+      document.getElementById('adm-' + id).style.display = (id === sub) ? 'block' : 'none';
+    });
+  }
+
+  function renderPainelAdmin() {
+    document.getElementById('linkPlanilha').href = appData.planilhaUrl || '/api/admin/exportar-excel';
+
+    const ativos = appData.monitores.filter(isAtivoFn);
+    const comMonitoria = appData.monitores.filter(m => m.sessoes > 0);
+    const totalSessoes = appData.monitores.reduce((acc, m) => acc + m.sessoes, 0);
+    const totalMin = appData.monitores.reduce((acc, m) => acc + m.minutos, 0);
+
+    document.getElementById('admMonitores').textContent = `${comMonitoria.length} / ${ativos.length}`;
+    document.getElementById('admSessoes').textContent = totalSessoes;
+    document.getElementById('admHoras').textContent = formatMin(totalMin);
+
+    const chkFiltro = document.getElementById('chkApenasComMonitoria');
+    const apenasAtuantes = chkFiltro ? chkFiltro.checked : true;
+
+    const listaBase = apenasAtuantes
+      ? appData.monitores.filter(m => m.sessoes > 0)
+      : appData.monitores;
+
+    const ordenados = [...listaBase].sort((a, b) => b.minutos - a.minutos);
+
+    const contadorEl = document.getElementById('contadorFiltrado');
+    if (contadorEl) {
+      contadorEl.textContent = `Exibindo ${ordenados.length} aluno(s)`;
+    }
+
+    if (ordenados.length === 0) {
+      document.getElementById('tbodyResumo').innerHTML = `
+        <tr>
+          <td colspan="4" style="text-align:center; padding:20px; color:#64748b;">
+            Nenhum aluno possui monitorias registradas até o momento.
+          </td>
+        </tr>
+      `;
+    } else {
+      document.getElementById('tbodyResumo').innerHTML = ordenados.map(m => `
+        <tr>
+          <td><strong>${m.nome}</strong></td>
+          <td><span class="pill-turma">${m.turma}</span></td>
+          <td>${m.sessoes}</td>
+          <td><span class="pill-horas">${formatMin(m.minutos)}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('tbodyRegistros').innerHTML = appData.registros.map(r => `
+      <tr>
+        <td>${r.data}</td>
+        <td><strong>${r.nome_monitor}</strong></td>
+        <td><span class="pill-turma">${r.turma}</span></td>
+        <td><span class="pill-horas">${r.horas}</span></td>
+        <td>${r.componente || '-'}</td>
+        <td><button type="button" class="btn-mini danger" onclick="deletarRegistro(${r.id})">Excluir</button></td>
+      </tr>
+    `).join('');
+
+    document.getElementById('tbodyCadastro').innerHTML = appData.monitores.map(m => {
+      const isAtivo = isAtivoFn(m);
+      return `
+        <tr>
+          <td><strong>${m.nome}</strong></td>
+          <td><span class="pill-turma">${m.turma}</span></td>
+          <td>${isAtivo ? '🟢 Ativo' : '🔴 Inativo'}</td>
+          <td>
+            <button type="button" class="btn-mini" onclick="mudarStatus(${m.id}, '${isAtivo ? 'Não' : 'Sim'}')">
+              ${isAtivo ? 'Desativar' : 'Ativar'}
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function adicionarMonitor() {
+    const nome = document.getElementById('novoMonNome').value.trim();
+    const turma = document.getElementById('novoMonTurma').value.trim();
+    if (!nome || !turma) {
+      alert('Preencha o Nome e a Turma.');
+      return;
+    }
+    try {
+      const novosDados = await apiRequest('/api/admin/monitores', 'POST', { nome, turma }, adminPinAtual);
+      appData = novosDados;
+      document.getElementById('novoMonNome').value = '';
+      document.getElementById('novoMonTurma').value = '';
+      popularTurmas();
+      renderPainelAdmin();
+      alert('Monitor cadastrado com sucesso!');
+    } catch (err) {
+      alert('Erro ao cadastrar monitor: ' + err.message);
+    }
+  }
+
+  async function mudarStatus(id, novoStatus) {
+    try {
+      const novosDados = await apiRequest(`/api/admin/monitores/${id}`, 'PATCH', { ativo: novoStatus }, adminPinAtual);
+      appData = novosDados;
+      popularTurmas();
+      renderPainelAdmin();
+    } catch (err) {
+      alert('Erro ao alterar status: ' + err.message);
+    }
+  }
+
+  async function deletarRegistro(id) {
+    if (!confirm('Deseja realmente excluir este lançamento do banco de dados?')) return;
+    try {
+      const novosDados = await apiRequest(`/api/admin/registros/${id}`, 'DELETE', null, adminPinAtual);
+      appData = novosDados;
+      popularTurmas();
+      renderPainelAdmin();
+    } catch (err) {
+      alert('Erro ao excluir registro: ' + err.message);
+    }
+  }
+</script>
+</body>
+</html>
